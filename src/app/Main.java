@@ -1,0 +1,29 @@
+package app;
+
+import app.util.SSLUtil;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+public class Main extends Application {
+
+    @Override
+    public void start(Stage stage) throws Exception {
+
+        // Désactiver la vérification SSL (certificat auto-signé en local)
+        SSLUtil.disableSSLVerification();
+
+        // Charger l'écran de connexion
+        Parent root = FXMLLoader.load(getClass().getResource("/app/view/Login.fxml"));
+
+        stage.setTitle("Connexion — École du Cinéma");
+        stage.setScene(new Scene(root));
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
