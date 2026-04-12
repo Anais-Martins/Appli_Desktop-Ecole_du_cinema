@@ -1,7 +1,7 @@
 package app.controller;
 
 import app.model.Cours;
-import app.model.EleveFormateur;
+import app.model.ApprenantFormateur;
 import app.service.StatFormateurService;
 import app.util.SessionUser;
 
@@ -25,7 +25,7 @@ public class DashboardFormateurController {
 
     // ─── KPIs ────────────────────────────────────────────────────────────────
     @FXML private Label kpiNomMatiere;
-    @FXML private Label kpiNombreEleves;
+    @FXML private Label kpiNombreApprenants;
     @FXML private Label kpiMoyennePromotion;
 
     // ─── Tableau des cours ────────────────────────────────────────────────────
@@ -34,12 +34,12 @@ public class DashboardFormateurController {
     @FXML private TableColumn<Cours, String> colCoursHoraire;
     @FXML private TableColumn<Cours, String> colCoursMatiere;
 
-    // ─── Tableau des élèves ───────────────────────────────────────────────────
-    @FXML private TableView<EleveFormateur> tableEleves;
-    @FXML private TableColumn<EleveFormateur, String> colEleveNom;
-    @FXML private TableColumn<EleveFormateur, String> colEleveMoyenne;
-    @FXML private TableColumn<EleveFormateur, String> colElevePresence;
-    @FXML private TableColumn<EleveFormateur, String> colEleveAvis;
+    // ─── Tableau des apprenants ───────────────────────────────────────────────
+    @FXML private TableView<ApprenantFormateur> tableApprenants;
+    @FXML private TableColumn<ApprenantFormateur, String> colApprenantNom;
+    @FXML private TableColumn<ApprenantFormateur, String> colApprenantMoyenne;
+    @FXML private TableColumn<ApprenantFormateur, String> colApprenantPresence;
+    @FXML private TableColumn<ApprenantFormateur, String> colApprenantAvis;
 
     // ─── Graphique ───────────────────────────────────────────────────────────
     @FXML private PieChart pieChartNotes;
@@ -65,9 +65,9 @@ public class DashboardFormateurController {
 
         chargerKpis();
         configurerTableCours();
-        configurerTableEleves();
+        configurerTableApprenants();
         chargerCours();
-        chargerEleves();
+        chargerApprenants();
         chargerPieChart();
     }
 
@@ -76,7 +76,7 @@ public class DashboardFormateurController {
     // =========================================================================
 
     private void chargerKpis() {
-        kpiNombreEleves.setText(String.valueOf(statService.getNombreEleves()));
+        kpiNombreApprenants.setText(String.valueOf(statService.getNombreApprenants()));
 
         double moy = statService.getMoyennePromotion();
         kpiMoyennePromotion.setText(moy >= 0 ? String.format("%.1f/20", moy) : "—");
@@ -117,34 +117,34 @@ public class DashboardFormateurController {
     }
 
     // =========================================================================
-    // TABLEAU DES ÉLÈVES
+    // TABLEAU DES APPRENANTS
     // =========================================================================
 
-    private void configurerTableEleves() {
-        colEleveNom.setCellValueFactory(data ->
+    private void configurerTableApprenants() {
+        colApprenantNom.setCellValueFactory(data ->
             new javafx.beans.property.SimpleStringProperty(
                 data.getValue().getNomComplet()));
 
-        colEleveMoyenne.setCellValueFactory(data -> {
+        colApprenantMoyenne.setCellValueFactory(data -> {
             double moy = statService.getMoyenneApprenant(data.getValue().getId_apprenant());
             return new javafx.beans.property.SimpleStringProperty(
                 moy >= 0 ? String.format("%.1f", moy) : "—");
         });
 
-        colElevePresence.setCellValueFactory(data -> {
+        colApprenantPresence.setCellValueFactory(data -> {
             double taux = statService.getTauxPresenceApprenant(data.getValue().getId_apprenant());
             return new javafx.beans.property.SimpleStringProperty(
                 taux >= 0 ? String.format("%.0f%%", taux) : "—");
         });
 
         // Affiche le contenu de l'avis directement, rien si absent
-        colEleveAvis.setCellValueFactory(data -> {
-            EleveFormateur.AvisRef avis = data.getValue().getAvis();
+        colApprenantAvis.setCellValueFactory(data -> {
+            ApprenantFormateur.AvisRef avis = data.getValue().getAvis();
             return new javafx.beans.property.SimpleStringProperty(
                 avis != null ? avis.getContenu() : "");
         });
 
-        colEleveAvis.setCellFactory(col -> new TableCell<EleveFormateur, String>() {
+        colApprenantAvis.setCellFactory(col -> new TableCell<ApprenantFormateur, String>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
@@ -159,10 +159,10 @@ public class DashboardFormateurController {
         });
     }
 
-    private void chargerEleves() {
-        ObservableList<EleveFormateur> data = FXCollections.observableArrayList(statService.getEleves());
-        tableEleves.setItems(data);
-        tableEleves.setPlaceholder(new Label("Aucun élève trouvé"));
+    private void chargerApprenants() {
+        ObservableList<ApprenantFormateur> data = FXCollections.observableArrayList(statService.getApprenants());
+        tableApprenants.setItems(data);
+        tableApprenants.setPlaceholder(new Label("Aucun apprenant trouvé"));
     }
 
     // =========================================================================

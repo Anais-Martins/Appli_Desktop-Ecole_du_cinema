@@ -1,7 +1,7 @@
 package app.service;
 
 import app.model.Cours;
-import app.model.EleveFormateur;
+import app.model.ApprenantFormateur;
 import app.model.Note;
 import app.model.Presence;
 import com.google.gson.reflect.TypeToken;
@@ -14,7 +14,7 @@ import java.util.*;
  *
  * Endpoints consommés (Projet 1 — localhost:3001) :
  *   GET /api/formateur/:id/cours        → liste des cours du formateur
- *   GET /api/formateur/:id/apprenants   → liste des élèves avec avis
+ *   GET /api/formateur/:id/apprenants   → liste des apprenants avec avis
  *   GET /api/formateur/:id/notes        → toutes les notes données par le formateur
  *   GET /api/apprenant/:id/notes        → toutes les notes d'un apprenant (pour cohérence)
  *   GET /api/apprenant/:id/presences    → présences d'un apprenant (pour cohérence)
@@ -25,9 +25,9 @@ public class StatFormateurService {
     private final ApiService api = new ApiService();
 
     // ─── Cache local ────────────────────────────────────────────────────────
-    private List<Cours>          coursList  = null;
-    private List<EleveFormateur> elevesList = null;
-    private List<Note>           notesList  = null;
+    private List<Cours>               coursList      = null;
+    private List<ApprenantFormateur>  apprenantsList = null;
+    private List<Note>                notesList      = null;
 
     public StatFormateurService(int idFormateur) {
         this.idFormateur = idFormateur;
@@ -56,27 +56,27 @@ public class StatFormateurService {
     }
 
     // =========================================================================
-    // 2. ÉLÈVES DU FORMATEUR
+    // 2. APPRENANTS DU FORMATEUR
     // =========================================================================
 
-    public List<EleveFormateur> getEleves() {
-        if (elevesList != null) return elevesList;
-        Type listType = new TypeToken<List<EleveFormateur>>() {}.getType();
-        elevesList = api.get("/api/formateur/" + idFormateur + "/apprenants", listType);
-        if (elevesList == null) elevesList = new ArrayList<>();
-        return elevesList;
+    public List<ApprenantFormateur> getApprenants() {
+        if (apprenantsList != null) return apprenantsList;
+        Type listType = new TypeToken<List<ApprenantFormateur>>() {}.getType();
+        apprenantsList = api.get("/api/formateur/" + idFormateur + "/apprenants", listType);
+        if (apprenantsList == null) apprenantsList = new ArrayList<>();
+        return apprenantsList;
     }
 
-    public int getNombreEleves() {
+    public int getNombreApprenants() {
         Set<Integer> ids = new HashSet<>();
-        for (EleveFormateur e : getEleves()) ids.add(e.getId_apprenant());
+        for (ApprenantFormateur a : getApprenants()) ids.add(a.getId_apprenant());
         return ids.size();
     }
 
     public int getNombreAvis() {
         int count = 0;
-        for (EleveFormateur e : getEleves()) {
-            if (e.getAvis() != null) count++;
+        for (ApprenantFormateur a : getApprenants()) {
+            if (a.getAvis() != null) count++;
         }
         return count;
     }

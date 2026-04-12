@@ -1,7 +1,7 @@
 package app.model;
 
 /**
- * Modèle représentant un élève tel que renvoyé par
+ * Modèle représentant un apprenant tel que renvoyé par
  *   GET /api/formateur/:id/apprenants
  *
  * Réponse JSON attendue :
@@ -14,7 +14,7 @@ package app.model;
  *   "avis": { "id_avis": 2, "contenu": "Très bonne formation !" }  // null si pas d'avis
  * }
  */
-public class EleveFormateur {
+public class ApprenantFormateur {
 
     private int    id_apprenant;
     private String prenom;
